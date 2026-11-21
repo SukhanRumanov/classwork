@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <math.h>
 #include <locale.h>
+#include <stdlib.h>
+#include <time.h>
 
 #define PARAM_B 1.0
 #define GRAPH_WIDTH 60
@@ -24,15 +26,19 @@ int check_range(double x1, double x2, double step);
 int main() {
 	setlocale(LC_ALL, "Russian");
 	int menu = 0;
+	srand((unsigned int)time(NULL));
 
-	while (menu != 6) {
+	while (menu != 9) {
 		puts("\nМеню:");
 		puts("1. Найти значение F1(x) в точке");
 		puts("2. Найти значение F2(x) в точке");
 		puts("3. Табулировать F1(x) на интервале");
 		puts("4. Табулировать F2(x) на интервале");
 		puts("5. Построить график функции");
-		puts("6. Завершение работы");
+		puts("6. значение F(X)  для заданного набора x");
+		puts("7. значение F(X) от xmin с шагом dx");
+		puts("8. значение F(X) от произвольного значения");
+		puts("9. Завершение работы");
 		printf("Выберите пункт меню: ");
 
 		if (scanf("%d", &menu) != 1) {
@@ -135,6 +141,108 @@ int main() {
 			}
 		}
 		else if (menu == 6) {
+			int num;
+			printf("Выберите функцию (1 - F1, 2 - F2): ");
+			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
+				puts("Ошибка: недопустимый номер функции.");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите количество точек: ");
+			int k;
+			if (scanf("%d", &k) != 1 || k <= 0 || k > MAX_POINTS) {
+				puts("Ошибка: недопустимое количество точек.");
+				if (!clear_input()) break;
+				continue;
+			}
+			for (int i = 0; i < k; i++) {
+				double x;
+				printf("Введите x[%d]: ", i + 1);
+				if (scanf("%lf", &x) != 1) {
+					puts("Ошибка ввода");
+					if (!clear_input()) break;
+					continue;
+				}
+				if (check_x(x, num)) {
+					printf("F%d(%lf) = %lf\n", num, x, F(x, num));
+				}
+				else {
+					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
+				}
+			}
+		}
+		else if(menu == 7) {
+			int num;
+			double x1, step;
+			printf("Выберите функцию (1 - F1, 2 - F2): ");
+			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
+				puts("Ошибка: недопустимый номер функции.");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите начальное значение x: ");
+			if (scanf("%lf", &x1) != 1) {
+				puts("Ошибка ввода");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите шаг dx: ");
+			if (scanf("%lf", &step) != 1 || step <= 0) {
+				puts("Ошибка: шаг должен быть положительным.");
+				if (!clear_input()) break;
+				continue;
+			}
+			for (int i = 0; i < 10; i++) {
+				double x = x1 + i * step;
+				if (check_x(x, num)) {
+					printf("F%d(%lf) = %lf\n", num, x, F(x, num));
+				}
+				else {
+					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
+				}
+			}
+		}
+		else if(menu == 8) {
+			int num;
+			double xmin, xmax;
+			int N;
+			printf("Выберите функцию (1 - F1, 2 - F2): ");
+			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
+				puts("Ошибка: недопустимый номер функции.");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите xmin: ");
+			if (scanf("%lf", &xmin) != 1) {
+				puts("Ошибка ввода");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите xmax: ");
+			if (scanf("%lf", &xmax) != 1) {
+				puts("Ошибка ввода");
+				if (!clear_input()) break;
+				continue;
+			}
+			printf("Введите N: ");
+			if (scanf("%d", &N) != 1) {
+				puts("Ошибка ввода");
+				if (!clear_input()) break;
+				continue;
+			}
+
+			for (int i = 0; i < N; i++) {
+				double x = ((rand() + 1.0) / ((double)RAND_MAX + 2.0)) * (xmax - xmin) + xmin;
+				if (check_x(x, num)) {
+					printf("F%d(%lf) = %lf\n", num, x, F(x, num));
+				}
+				else {
+					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
+				}
+			}
+
+		}
+		else if (menu == 9) {
 			puts("Выход из программы.");
 			break;
 		}
