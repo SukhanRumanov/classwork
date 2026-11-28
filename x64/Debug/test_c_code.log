@@ -1,2 +1,6 @@
 ﻿  main.c
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(95,8): warning C4244: функция: преобразование "time_t" в "unsigned int", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(117,44): warning C4244: функция: преобразование "double" в "float", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(133,13): warning C4244: =: преобразование "double" в "int", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(135,1): warning C4716: sum_elements: должна возвращать значение
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe
