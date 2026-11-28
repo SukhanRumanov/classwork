@@ -1,4 +1,3 @@
 ﻿  main.c
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(390,3): warning C4033: "graphic" должен возвращать значение
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(422,1): warning C4715: graphic: значение возвращается не при всех путях выполнения
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(781,1): warning C4716: find_max: должна возвращать значение
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe
