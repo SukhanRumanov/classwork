@@ -6,821 +6,391 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define PARAM_B 1.0
-#define GRAPH_WIDTH 60
-#define MAX_POINTS 60
-#define GRAPH_HEIGHT 20
-#define MAX_G 1000
-#define INPUT_FILE "input.txt"
-#define OUTPUT_FILE "output.txt"
 
-typedef double (*Function)(double);
+#define N 100
+#define R 7
 
-double Y(double x);
-double V(double x);
-int check_range(double x1, double x2, double step);
-int clear_input();
-int tabulate(Function f, double x1, double x2, double step, int type, double* x_arr, double* y_arr, int* def_arr, int* count);
-int graphic(Function f, double x1, double x2, double step, double* y_values, int* def, int* count, double* ymin, double* ymax);
-int find_max(Function f, double x1, double x2, double step, int type, double* max_value);
-int find_x_by_y(Function f, double x1, double x2, double step, int type, double target_y, double epsilon, double* res_x, double* res_y, int* count);
-int insertion_sort_pairs(double* x, double* y, int n, int start, int step);
+
+double fillCell(int n, int i, int j);
+int randomValue(void);
+void transpose(int src[R][R], int dst[R][R]);
+int countPairsRow(int arr[R][R]);
+int countPairsBoth(int arr[R][R]);
+int countPairsCol(int arr[R][R]);
+double avgsalary(double salary[18][12], int month);
+
+
 
 int main() {
-	setlocale(LC_ALL, "Russian");
-	int menu = 0;
-	srand((unsigned int)time(NULL));
+    setlocale(LC_ALL, "Russian");
+    srand((unsigned)time(NULL));
+    puts("задание 1");
 
-	double x_arr[MAX_G];
-	double y_arr[MAX_G];
-	int def_arr[MAX_G];
+    double arr[N][N];
+    printf("Введите количество строк: ");
+    int rows;
+    if (scanf("%d", &rows) != 1 || rows <= 0 || rows > N) {
+        printf("Ошибка: введите положительное число не больше %d.\n", N);
+        return 1;
+    }
+    printf("\nВведите количество столбцов: ");
+    int cols;
+    if (scanf("%d", &cols) != 1 || cols <= 0 || cols > N) {
+        printf("Ошибка: введите положительное число не больше %d.\n", N);
+        return 1;
+    }
 
-	while (1) {
-		puts("\nМеню:");
-		puts("1. Найти значение F1(x) в точке");
-		puts("2. Найти значение F2(x) в точке");
-		puts("3. Табулировать F1(x) на интервале");
-		puts("4. Табулировать F2(x) на интервале");
-		puts("5. Построить график функции");
-		puts("6. значение F(X)  для заданного набора x");
-		puts("7. значение F(X) от xmin с шагом dx");
-		puts("8. значение F(X) от произвольного значения");
-		puts("9. Считать значения x из файла и вычислить F(X)");
-		puts("10. Табулировать F(X) из файла");
-		puts("11. Найти максимальное значение F(X) на интервале");
-		puts("12. Найти x по заданному значению F(X)");
-		puts("13. Сортировка вставками(четные и нечетные позиции)");
-		puts("14. Завершение работы");
-		printf("Выберите пункт меню: ");
+    int n;
+    printf("\nВведите номер задания (1-6): ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 6) {
+        printf("Ошибка: номер задания должен быть 1..6.\n");
+        return 1;
+    }
 
-		if (scanf("%d", &menu) != 1) {
-			puts("Ошибка ввода");
-			if (!clear_input()) break;
-			continue;
-		}
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++)
+            arr[i][j] = fillCell(n, i, j);
 
-		if (menu == 1 || menu == 2) {
-			double x;
-			int num = (menu == 1) ? 1 : 2;
-			Function f = (num == 1) ? Y : V;
-			printf("Введите значение x: ");
-			if (scanf("%lf", &x) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			double y = f(x);
-			if (!isnan(y)) {
-				printf("F%d(%lf) = %lf\n", num, x, y);
-			}
-			else {
-				puts("Ошибка: недопустимое значение x (не входит в ОДЗ).");
-			}
-		}
-		else if (menu == 3 || menu == 4) {
-			double x1, x2, step;
-			int type;
-			int num = (menu == 3) ? 1 : 2;
-			Function f = (num == 1) ? Y : V;
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг табулирования: ");
-			if (scanf("%lf", &step) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
+    printf("\nМассив:\n");
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (n == 3)
+                printf("%10g ", arr[i][j]);
+            else if (n == 5)
+                printf("%10.3f ", arr[i][j]);
+            else
+                printf("%10.0f ", arr[i][j]);
+        }
+        printf("\n");
+    }
 
-			puts("Выберите тип интервала:");
-			puts("1 - отрезок [x1, x2]");
-			puts("2 - интервал (x1, x2)");
-			puts("3 - полуинтервал [x1, x2)");
-			puts("4 - полуинтервал (x1, x2]");
-			printf("Тип: ");
-			if (scanf("%d", &type) != 1 || type < 1 || type > 4) {
-				puts("Ошибка: неверный тип интервала.");
-				if (!clear_input()) break;
-				continue;
-			}
+    puts("\nзадание 1.3");
+    int n1;
+    printf("Введите номер задания (1-6): ");
+    if (scanf("%d", &n1) != 1 || n1 < 1 || n1 > 6) {
+        printf("Ошибка: номер задания должен быть 1..6.\n");
+        return 1;
+    }
 
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
+    switch (n1)
+    {
+    case 1:
+        printf("Правый верхний угол: [%d][%d] = ", 0, cols - 1);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[0][cols - 1]);
+        else                  printf("%.0f\n", arr[0][cols - 1]);
+        break;
 
-			int count;
-			int flag = tabulate(f, x1, x2, step, type, x_arr, y_arr, def_arr, &count);
+    case 2:
+        printf("Левый нижний угол: [%d][%d] = ", rows - 1, 0);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[rows - 1][0]);
+        else                  printf("%.0f\n", arr[rows - 1][0]);
+        break;
 
-			printf("Табулирование F%d(x) на ", num);
-			switch (type) {
-			case 1: printf("[%.4lf, %.4lf]\n", x1, x2); break;
-			case 2: printf("(%.4lf, %.4lf)\n", x1, x2); break;
-			case 3: printf("[%.4lf, %.4lf)\n", x1, x2); break;
-			case 4: printf("(%.4lf, %.4lf]\n", x1, x2); break;
-			}
-			printf("+------------+----------------+\n");
-			printf("|      x     |      F(x)      |\n");
-			printf("+------------+----------------+\n");
-			for (int i = 0; i < count; i++) {
-				if (def_arr[i]) {
-					printf("| %10.4lf | %14.6lf |\n", x_arr[i], y_arr[i]);
-				}
-				else {
-					printf("| %10.4lf | не определена   |\n", x_arr[i]);
-				}
-			}
-			printf("+------------+----------------+\n");
-			if (!flag) {
-				puts("Функция не определена ни в одной точке интервала.");
-			}
-		}
-		else if (menu == 5) {
-			int num;
-			double x1, x2, step;
-			printf("Выберите функцию для графика (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг: ");
-			if (scanf("%lf", &step) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
+    case 3:
+        printf("Правый нижний угол: [%d][%d] = ", rows - 1, cols - 1);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[rows - 1][cols - 1]);
+        else                  printf("%.0f\n", arr[rows - 1][cols - 1]);
+        break;
 
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
+    case 4:
+        printf("Левый верхний угол: [%d][%d] = ", 0, 0);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[0][0]);
+        else                  printf("%.0f\n", arr[0][0]);
+        break;
 
-			int count;
-			double ymin, ymax;
-			int n = graphic(f, x1, x2, step, y_arr, def_arr, &count, &ymin, &ymax);
-			if (n == 0) {
-				puts("Функция не определена ни в одной точке интервала.");
-				continue;
-			}
+    case 5:
+    {
+        if (rows < 2) {
+            printf("Ошибка: для второй строки нужно rows >= 2.\n");
+            break;
+        }
+        int j_rand = rand() % cols;
+        printf("Вторая строка: [%d][%d] = ", 1, j_rand);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[1][j_rand]);
+        else                  printf("%.0f\n", arr[1][j_rand]);
+        break;
+    }
 
-			if (ymax - ymin < 0.000001) ymax = ymin + 1;
-			double dy = (ymax - ymin) / (GRAPH_HEIGHT - 1);
-			double yrow = ymax;
+    case 6:
+    {
+        if (cols < 2) {
+            printf("Ошибка: для предпоследнего столбца нужно cols >= 2.\n");
+            break;
+        }
+        int i_rand = rand() % rows;
+        printf("Предпоследний столбец: [%d][%d] = ", i_rand, cols - 2);
+        if (n == 3 || n == 5) printf("%.3f\n", arr[i_rand][cols - 2]);
+        else                  printf("%.0f\n", arr[i_rand][cols - 2]);
+        break;
+    }
 
-			for (int i = 0; i < GRAPH_HEIGHT; i++) {
-				printf("%9.3lf |", yrow);
-				for (int j = 0; j < count; j++) {
-					if (!def_arr[j]) {
-						printf(" ");
-						continue;
-					}
-					int row = (int)((ymax - y_arr[j]) / dy + 0.5);
-					if (row == i) printf("*");
-					else printf(" ");
-				}
-				printf("\n");
-				yrow = yrow - dy;
-			}
-			printf("          +");
-			for (int j = 0; j < count; j++) printf("-");
-			printf("\n");
-			printf("           x от %.3lf до %.3lf\n", x1, x1 + (count - 1) * step);
+    default:
+        printf("Неизвестное задание.\n");
+        break;
+    }
 
-			if (n == 2) {
-				puts("График построен с ограничением по количеству точек.");
-			}
-		}
-		else if (menu == 6) {
-			int num;
-			printf("Выберите функцию (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-			printf("Введите количество точек: ");
-			int k;
-			if (scanf("%d", &k) != 1 || k <= 0 || k > MAX_POINTS) {
-				puts("Ошибка: недопустимое количество точек.");
-				if (!clear_input()) break;
-				continue;
-			}
-			for (int i = 0; i < k; i++) {
-				double x;
-				printf("Введите x[%d]: ", i + 1);
-				if (scanf("%lf", &x) != 1) {
-					puts("Ошибка ввода");
-					if (!clear_input()) break;
-					continue;
-				}
-				double y = f(x);
-				if (!isnan(y)) {
-					printf("F%d(%lf) = %lf\n", num, x, y);
-				}
-				else {
-					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
-				}
-			}
-		}
-		else if (menu == 7) {
-			int num;
-			double x1, step;
-			printf("Выберите функцию (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-			printf("Введите начальное значение x: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг dx: ");
-			if (scanf("%lf", &step) != 1 || step <= 0) {
-				puts("Ошибка: шаг должен быть положительным.");
-				if (!clear_input()) break;
-				continue;
-			}
-			for (int i = 0; i < 10; i++) {
-				double x = x1 + i * step;
-				double y = f(x);
-				if (!isnan(y)) {
-					printf("F%d(%lf) = %lf\n", num, x, y);
-				}
-				else {
-					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
-				}
-			}
-		}
-		else if (menu == 8) {
-			int num;
-			double xmin, xmax;
-			int N;
-			printf("Выберите функцию (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-			printf("Введите xmin: ");
-			if (scanf("%lf", &xmin) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите xmax: ");
-			if (scanf("%lf", &xmax) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите N: ");
-			if (scanf("%d", &N) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			if (xmin >= xmax || N < 0) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			for (int i = 0; i < N; i++) {
-				double x = ((rand() + 1.0) / ((double)RAND_MAX + 2.0)) * (xmax - xmin) + xmin;
-				double y = f(x);
-				if (!isnan(y)) {
-					printf("F%d(%lf) = %lf\n", num, x, y);
-				}
-				else {
-					printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
-				}
-			}
-		}
-		else if (menu == 9) {
-			int num;
-			printf("Выберите функцию для табулирования (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-
-			double x;
-			FILE* file = fopen(INPUT_FILE, "r");
-			if (!file) {
-				printf("Ошибка: не удалось открыть файл %s для чтения.\n", INPUT_FILE);
-				continue;
-			}
-			int is_ok = (fscanf(file, "%lf", &x) == 1);
-			fclose(file);
-			if (!is_ok) {
-				puts("Ошибка: не удалось прочитать значение x из файла.");
-				continue;
-			}
-
-			printf("Прочитанное значение x: %lf\n", x);
-
-			double y = f(x);
-			if (!isnan(y)) {
-				printf("F%d(%lf) = %lf\n", num, x, y);
-			}
-			else {
-				printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
-			}
-		}
-		else if (menu == 10) {
-			int num1;
-			printf("Выберите функцию для табулирования (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num1) != 1 || (num1 != 1 && num1 != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num1 == 1) ? Y : V;
-			double x1, x2, step;
-			int type;
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг табулирования: ");
-			if (scanf("%lf", &step) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			puts("Выберите тип интервала:");
-			puts("1 - отрезок [x1, x2]");
-			puts("2 - интервал (x1, x2)");
-			puts("3 - полуинтервал [x1, x2)");
-			puts("4 - полуинтервал (x1, x2]");
-			printf("Тип: ");
-			if (scanf("%d", &type) != 1 || type < 1 || type > 4) {
-				puts("Ошибка: неверный тип интервала.");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
-
-			int count;
-			int flag = tabulate(f, x1, x2, step, type, x_arr, y_arr, def_arr, &count);
-
-			FILE* file = fopen(OUTPUT_FILE, "w");
-			if (!file) {
-				printf("Ошибка: не удалось открыть файл %s для записи.\n", OUTPUT_FILE);
-				continue;
-			}
-			printf("Табулирование F%d(x) на ", num1);
-			switch (type) {
-			case 1: printf("[%.4lf, %.4lf]\n", x1, x2); break;
-			case 2: printf("(%.4lf, %.4lf)\n", x1, x2); break;
-			case 3: printf("[%.4lf, %.4lf)\n", x1, x2); break;
-			case 4: printf("(%.4lf, %.4lf]\n", x1, x2); break;
-			}
-			fprintf(file, "+------------+----------------+\n");
-			fprintf(file, "|      x     |      F(x)      |\n");
-			fprintf(file, "+------------+----------------+\n");
-			for (int i = 0; i < count; i++) {
-				if (def_arr[i]) {
-					fprintf(file, "| %10.4lf | %14.6lf |\n", x_arr[i], y_arr[i]);
-				}
-				else {
-					fprintf(file, "| %10.4lf | %-14s |\n", x_arr[i], "undefined");
-				}
-			}
-			fprintf(file, "+------------+----------------+\n");
-			fclose(file);
-			if (!flag) {
-				puts("Функция не определена ни в одной точке интервала.");
-			}
-		}
-		else if (menu == 11) {
-			int num2;
-			printf("Выберите функцию для поиска максимального значения (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num2) != 1 || (num2 != 1 && num2 != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num2 == 1) ? Y : V;
-			double x1, x2, step;
-			int type;
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг табулирования: ");
-			if (scanf("%lf", &step) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			puts("Выберите тип интервала:");
-			puts("1 - отрезок [x1, x2]");
-			puts("2 - интервал (x1, x2)");
-			puts("3 - полуинтервал [x1, x2)");
-			puts("4 - полуинтервал (x1, x2]");
-			printf("Тип: ");
-			if (scanf("%d", &type) != 1 || type < 1 || type > 4) {
-				puts("Ошибка: неверный тип интервала.");
-				if (!clear_input()) break;
-				continue;
-			}
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
-			double max_value;
-			if (find_max(f, x1, x2, step, type, &max_value)) {
-				printf("Максимальное значение F%d(x) на интервале: %lf\n", num2, max_value);
-			}
-			else {
-				puts("Функция не определена ни в одной точке интервала.");
-			}
-		}
-		else if (menu == 12) {
-			int num3;
-			printf("Выберите функцию для поиска x по значению F(X) (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num3) != 1 || (num3 != 1 && num3 != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num3 == 1) ? Y : V;
-			double x1, x2, step, target_y, epsilon;
-			int type;
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите шаг табулирования: ");
-			if (scanf("%lf", &step) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
-			puts("Выберите тип интервала:");
-			puts("1 - отрезок [x1, x2]");
-			puts("2 - интервал (x1, x2)");
-			puts("3 - полуинтервал [x1, x2)");
-			puts("4 - полуинтервал (x1, x2]");
-			printf("Тип: ");
-			if (scanf("%d", &type) != 1 || type < 1 || type > 4) {
-				puts("Ошибка: неверный тип интервала.");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите целевое значение F(X): ");
-			if (scanf("%lf", &target_y) != 1) {
-				puts("Ошибка ввода");
-				if (!clear_input()) break;
-				continue;
-			}
-			printf("Введите допустимую погрешность epsilon: ");
-			if (scanf("%lf", &epsilon) != 1 || epsilon <= 0) {
-				puts("Ошибка: погрешность должна быть положительной.");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			int count;
-			int found = find_x_by_y(f, x1, x2, step, type, target_y, epsilon, x_arr, y_arr, &count);
-			printf("Поиск x, при которых F%d(x) = %lf (точность %lf):\n", num3, target_y, epsilon);
-			if (!found) {
-				printf("Решение не найдено (на интервале нет x, при которых F%d(x) = %lf с точностью %lf).\n", num3, target_y, epsilon);
-			}
-			for (int i = 0; i < count; i++) {
-				printf("Найдено: x = %lf, F(x) = %lf\n", x_arr[i], y_arr[i]);
-			}
-		}
-		else if (menu == 13) {
-			int num;
-			double x1, x2, step;
-			int type;
-
-			printf("Выберите функцию (1 - F1, 2 - F2): ");
-			if (scanf("%d", &num) != 1 || (num != 1 && num != 2)) {
-				puts("Ошибка: недопустимый номер функции.");
-				if (!clear_input()) break;
-				continue;
-			}
-			Function f = (num == 1) ? Y : V;
-
-			printf("Введите начальное значение x1: ");
-			if (scanf("%lf", &x1) != 1) { puts("Ошибка ввода"); if (!clear_input()) break; continue; }
-
-			printf("Введите конечное значение x2: ");
-			if (scanf("%lf", &x2) != 1) { puts("Ошибка ввода"); if (!clear_input()) break; continue; }
-
-			printf("Введите шаг табулирования: ");
-			if (scanf("%lf", &step) != 1) { puts("Ошибка ввода"); if (!clear_input()) break; continue; }
-
-			puts("Выберите тип интервала:");
-			puts("1 - отрезок [x1, x2]");
-			puts("2 - интервал (x1, x2)");
-			puts("3 - полуинтервал [x1, x2)");
-			puts("4 - полуинтервал (x1, x2]");
-			printf("Тип: ");
-			if (scanf("%d", &type) != 1 || type < 1 || type > 4) {
-				puts("Ошибка: неверный тип интервала.");
-				if (!clear_input()) break;
-				continue;
-			}
-
-			int err = check_range(x1, x2, step);
-			if (err) {
-				if (err == 1) puts("Ошибка: шаг должен быть положительным.");
-				else if (err == 2) puts("Ошибка: x1 должно быть не больше x2.");
-				else puts("Ошибка: слишком много точек (максимум 1000).");
-				continue;
-			}
-
-			int total;
-			tabulate(f, x1, x2, step, type, x_arr, y_arr, def_arr, &total);
-
-			// оставляем только точки, где функция определена
-			int count = 0;
-			for (int i = 0; i < total; i++) {
-				if (def_arr[i]) {
-					x_arr[count] = x_arr[i];
-					y_arr[count] = y_arr[i];
-					count++;
-				}
-			}
-
-			if (count == 0) {
-				puts("Функция не определена ни в одной точке интервала (массив пуст).");
-				continue;
-			}
-
-			printf("\nИсходный массив значений F%d(x):\n", num);
-			for (int i = 0; i < count; i++) {
-				printf("%2d: x = %8.4lf, y = %10.6lf\n", i, x_arr[i], y_arr[i]);
-			}
-
-			insertion_sort_pairs(x_arr, y_arr, count, 0, 2);
-			insertion_sort_pairs(x_arr, y_arr, count, 1, 2);
-
-			printf("\nОтсортированный массив (по возрастанию Y):\n");
-			for (int i = 0; i < count; i++) {
-				printf("%2d: x = %8.4lf, y = %10.6lf\n", i, x_arr[i], y_arr[i]);
-			}
-
-		}
-		else if (menu == 14) {
-			puts("Выход из программы.");
-			break;
-		}
-		else {
-			puts("Неверный пункт меню. Попробуйте снова.");
-		}
+    int row;
+	printf("\nВведите номер строки для поиска минимума (0-%d): ", rows - 1);
+    if (scanf("%d", &row) != 1 || row < 0 || row >= rows) {
+        printf("Ошибка: номер строки должен быть в диапазоне 0..%d.\n", rows - 1);
+        return 1;
 	}
-	return 0;
+    
+	double minVal = arr[row][0];
+    for (int j = 1; j < cols; j++) {
+        if (arr[row][j] < minVal) {
+            minVal = arr[row][j];
+        }
+	}
+	printf("Минимальное значение в строке %lf: ", minVal);
+
+    int colm;
+	printf("\nВведите номер столбца для поиска максимума (0-%d): ", cols - 1);
+	double maxVal;
+    if (scanf("%d", &colm) != 1 || colm < 0 || colm >= cols) {
+        printf("Ошибка: номер столбца должен быть в диапазоне 0..%d.\n", cols - 1);
+        return 1;
+    }
+
+	maxVal = arr[0][colm];
+    for (int i = 1; i < rows; i++) {
+        if (arr[i][colm] > maxVal) {
+            maxVal = arr[i][colm];
+		}
+    }
+    printf("Максимальное значение в столбце %lf: ", maxVal);
+
+    double target;
+	printf("\nВведите число для поиска в массиве на диагонале: ");
+    int found = 0;
+	if (scanf("%lf", &target) != 1) {
+        printf("Ошибка: введите корректное число.\n");
+        return 1;
+	}
+
+    for (int i = 0; i < rows && i < cols; i++) {
+        if (arr[i][i] == target) {
+            printf("Число %lf найдено на диагонали в позиции [%d][%d].\n", target, i, i);
+            found = 1;
+            break;
+        }
+	}
+
+    if (!found) {
+        printf("Число %lf не найдено на диагонали.\n", target);
+	}
+
+    puts("\nЗадание 2");
+
+    int arr2[R][R];
+    for (int i = 0; i < R; i++)
+        for (int j = 0; j < R; j++)
+            arr2[i][j] = randomValue();
+
+    printf("\nИсходный массив:\n");
+    for (int i = 0; i < R; i++) {
+        for (int j = 0; j < R; j++)
+            printf("%5d", arr2[i][j]);
+        printf("\n");
+    }
+
+    int transposed[R][R];
+    transpose(arr2, transposed);
+
+    printf("\nТранспонированный массив:\n");
+    for (int i = 0; i < R; i++) {
+        for (int j = 0; j < R; j++)
+            printf("%5d", transposed[i][j]);
+        printf("\n");
+    }
+
+
+    puts("\nЗадание 2.2");
+
+    int sum1 = 0;
+    for (int i = 0; i < R; i++)
+        if (arr2[i][1] > 10)
+            sum1 += arr2[i][1];
+    printf("1) Сумма элементов 2-го столбца, больших 10: %d\n", sum1);
+
+    int sum2 = 0;
+    for (int j = 0; j < R; j++)
+        if (arr2[2][j] <= 25)
+            sum2 += arr2[2][j];
+    printf("2) Сумма элементов 3-й строки, не превышающих 25: %d\n", sum2);
+
+    int cnt3 = 0;
+    for (int j = 0; j < R; j++)
+        if (arr2[0][j] != 0)
+            cnt3++;
+    printf("3) Количество ненулевых элементов 1-й строки: %d\n", cnt3);
+
+    int cnt4 = 0;
+    for (int i = 0; i < R; i++)
+        if (arr2[i][1] < -5)
+            cnt4++;
+    printf("4) Количество элементов 2-го столбца, меньших -5: %d\n", cnt4);
+
+    int sum5 = 0, cnt5 = 0;
+    for (int i = 0; i < R; i++) {
+        if (arr2[i][2] % 2 == 0) {
+            sum5 += arr2[i][2];
+            cnt5++;
+        }
+    }
+    if (cnt5 > 0)
+        printf("5) Среднее арифметическое чётных элементов 3-го столбца: %.3f\n",
+            (double)sum5 / cnt5);
+    else
+        printf("5) В 3-м столбце нет чётных элементов.\n");
+
+    int sum6 = 0, cnt6 = 0;
+    for (int j = 0; j < R; j++) {
+        if (arr2[3][j] % 3 == 0) {
+            sum6 += arr2[3][j];
+            cnt6++;
+        }
+    }
+    if (cnt6 > 0)
+        printf("6) Среднее арифметическое элементов 4-й строки, кратных 3: %.3f\n",
+            (double)sum6 / cnt6);
+    else
+        printf("6) В 4-й строке нет элементов, кратных 3.\n");
+
+    int sumR = 0;
+    for (int j = 0; j < R; j++)
+        if (arr2[4][j] < 0)
+            sumR += arr2[4][j];
+    printf("R) Сумма отрицательных элементов 5-й строки: %d\n", sumR);
+
+    puts("\nЗадание 2.3");
+
+	int pairsRow = countPairsRow(arr2);
+    printf("2.3.1) Пар одинаковых соседей по строке: %d\n", pairsRow);
+
+	int pairsCol = countPairsCol(arr2);
+    printf("2.3.2) Пар одинаковых соседей по столбцу: %d\n", pairsCol);
+
+    int pairsBoth = pairsRow + pairsCol;
+    printf("2.3.3) Пар одинаковых соседей по строке и столбцу: %d\n", pairsBoth);
+
+    for (int j = 0; j < R; j++) {
+        int maxI = 0;
+        for (int i = 1; i < R; i++)
+            if (arr2[i][j] >= arr2[maxI][j])
+                maxI = i;
+        printf("Столбец %d: максимум = %d, координаты [%d][%d]\n", j, arr2[maxI][j], maxI, j);
+    }
+
+    puts("ДЗ");
+
+	double salary[18][12];
+    const char * months[12] = { "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+						"Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь" };
+    printf("\nВведите зарплаты сотрудников (18 сотрудников, 12 месяцев):\n");
+    for (int i = 0; i < 18; i++) {
+        printf("Сотрудник %d:\n", i + 1);
+        for (int j = 0; j < 12; j++) {
+            printf("  %s: ", months[j]);
+            if (scanf("%lf", &salary[i][j]) != 1) {
+                printf("Ошибка: введите корректное число.\n");
+                return 1;
+            }
+        }
+	}
+
+	int mounth;
+	printf("\nВведите номер месяца для расчета средней зарплаты (1-12): ");
+    if (scanf("%d", &mounth) != 1 || mounth < 1 || mounth > 12) {
+        printf("Ошибка: номер месяца должен быть в диапазоне 1..12.\n");
+        return 1;
+	}
+
+	double avg = avgsalary(salary, mounth - 1);
+	printf("Средняя зарплата за %s: %.2f\n", months[mounth - 1], avg);
+
+    
+    return 0;
+}      
+
+double fillCell(int n, int i, int j){
+
+    switch (n)
+    {
+    case 1:
+        return (double)(i + j);
+
+    case 2:
+        return (double)('A' + j);
+
+    case 3:
+    {
+        int d = 10, tmp = j;
+        while (tmp >= 10) { tmp /= 10; d *= 10; }
+        return (double)i + (double)j / d;
+    }
+
+    case 4:
+        return (j == 0) ? 0.0 : (double)(i + 1) / (j + 1);
+
+    case 5:
+    {
+        double lo = (double)i;
+        double hi = (double)(j + 1);
+        return lo + ((double)rand() / RAND_MAX) * (hi - lo);
+    }
+
+    case 6:
+        return (double)((j + 1) * 1000 + (i % 10));
+
+    default:
+        return 0.0;
+    }
 }
 
-// 0 - всё хорошо, 1 - шаг <= 0, 2 - x1 > x2, 3 - слишком много точек
-int check_range(double x1, double x2, double step) {
-	if (step <= 0) {
-		return 1;
-	}
-	if (x1 > x2) {
-		return 2;
-	}
-	double c = floor((x2 - x1) / step + 1e-9) + 1;
-	if (!(c <= MAX_G)) {
-		return 3;
-	}
-	return 0;
+int randomValue()
+{
+    return rand() % 21 - 10;   
 }
 
-int clear_input() {
-	int c;
-	while ((c = getchar()) != '\n' && c != EOF);
-	return c != EOF;
+void transpose(int src[R][R], int dst[R][R]) {
+    for (int i = 0; i < R; i++) {
+        for (int j = 0; j < R; j++) {
+            dst[j][i] = src[i][j];
+        }
+    }
 }
 
-double Y(double x) {
-	return atan(PARAM_B * x) / (1 + pow(sin(x), 2));
+int countPairsRow(int arr[R][R])
+{
+    int cnt = 0;
+    for (int i = 0; i < R; i++)
+        for (int j = 0; j < 6; j++)
+            if (arr[i][j] == arr[i][j + 1])
+                cnt++;
+    return cnt;
 }
 
-// вне ОДЗ возвращает NAN
-double V(double x) {
-	if (x <= 0) {
-		return NAN;
-	}
-	if (x <= 5) {
-		double arg = fabs(sin(x));
-		if (arg <= 0 || log(arg) < 0) {
-			return NAN;
-		}
-		return sin(pow(x, 3)) - sqrt(log(arg));
-	}
-	if (x < 10) {
-		return 0.75 * exp(x);
-	}
-	return 3 * pow(sin(x), 3) + cos(x);
+int countPairsCol(int arr[R][R])
+{
+    int cnt = 0;
+    for (int i = 0; i < 6; i++)
+        for (int j = 0; j < R; j++)
+            if (arr[i][j] == arr[i + 1][j])
+                cnt++;
+    return cnt;
 }
 
-// заполняет массивы, в *count - число точек; возвращает 1, если есть определённые точки, иначе 0
-int tabulate(Function f, double x1, double x2, double step, int type, double* x_arr, double* y_arr, int* def_arr, int* count) {
-	int flag = 0;
-	*count = 0;
-
-	int n = (int)floor((x2 - x1) / step + 1e-9);
-	double EPS = 1e-9;
-
-	for (int i = 0; i <= n; i++) {
-		double x = x1 + i * step;
-
-		if (x > x2 + EPS) break;
-
-		int is_left_bound = fabs(x - x1) < EPS;
-		int is_right_bound = fabs(x - x2) < EPS;
-
-		if (type == 2 && (is_left_bound || is_right_bound)) continue;   // (x1, x2)
-		if (type == 3 && is_right_bound) continue;                      // [x1, x2)
-		if (type == 4 && is_left_bound) continue;                       // (x1, x2]
-
-		double y = f(x);
-		x_arr[*count] = x;
-		def_arr[*count] = !isnan(y);
-		y_arr[*count] = def_arr[*count] ? y : 0;
-		if (def_arr[*count]) flag = 1;
-		(*count)++;
-	}
-	return flag;
+int countPairsBoth(int arr[R][R])
+{
+    return countPairsRow(arr) + countPairsCol(arr);
 }
 
-// 0 - не определена нигде, 1 - успех, 2 - успех, но точки обрезаны до MAX_POINTS
-int graphic(Function f, double x1, double x2, double step, double* y_values, int* def, int* count, double* ymin, double* ymax) {
-	int found = 0;
-	double x;
-	*ymin = 0;
-	*ymax = 0;
-
-	int n = (int)floor((x2 - x1) / step + 1e-9);
-	*count = n + 1;
-	if (*count > MAX_POINTS) *count = MAX_POINTS;
-	for (int i = 0; i < *count; i++) {
-		x = x1 + i * step;
-		double y = f(x);
-		def[i] = !isnan(y);
-		if (!def[i]) continue;
-		y_values[i] = y;
-		if (!found || y < *ymin) *ymin = y;
-		if (!found || y > *ymax) *ymax = y;
-		found = 1;
-	}
-
-	if (found == 0) {
-		return 0;
-	}
-	return (n + 1 > MAX_POINTS) ? 2 : 1;
-}
-
-int find_max(Function f, double x1, double x2, double step, int type, double* max_value) {
-	int found = 0;
-	int n = (int)floor((x2 - x1) / step + pow(10, -9));
-	for (int i = 0; i <= n; i++) {
-		double x = x1 + i * step;
-		if (x > x2 + 1e-9) break;
-		int is_left = fabs(x - x1) < 1e-9;
-		int is_right = fabs(x - x2) < 1e-9;
-		if (type == 2 && (is_left || is_right)) continue;
-		if (type == 3 && is_right)             continue;
-		if (type == 4 && is_left)              continue;
-		double fx = f(x);
-		if (!isnan(fx)) {
-			if (!found || fx > *max_value) {
-				*max_value = fx;
-				found = 1;
-			}
-		}
-	}
-	return found;
-}
-
-// найденные пары кладёт в res_x/res_y, в *count - их число; возвращает 1, если нашлась хотя бы одна
-int find_x_by_y(Function f, double x1, double x2, double step, int type, double target_y, double epsilon, double* res_x, double* res_y, int* count) {
-	int found = 0;
-	*count = 0;
-	const double EPS = 1e-9;
-	int n = (int)floor((x2 - x1) / step + EPS);
-
-	for (int i = 0; i <= n; i++) {
-		double x = x1 + i * step;
-		if (x > x2 + EPS) break;
-
-		int is_left = fabs(x - x1) < EPS;
-		int is_right = fabs(x - x2) < EPS;
-
-		if (type == 2 && (is_left || is_right)) continue;
-		if (type == 3 && is_right)             continue;
-		if (type == 4 && is_left)              continue;
-
-		double fx = f(x);
-		if (!isnan(fx) && fabs(fx - target_y) <= epsilon) {
-			res_x[*count] = x;
-			res_y[*count] = fx;
-			(*count)++;
-			found = 1;
-		}
-	}
-	return found;
-}
-
-int insertion_sort_pairs(double* x, double* y, int n, int start, int step) {
-	for (int i = start + step; i < n; i += step) {
-		double key_y = y[i];
-		double key_x = x[i];
-		int j = i - step;
-
-		while (j >= start && y[j] > key_y) {
-			y[j + step] = y[j];
-			x[j + step] = x[j];
-			j -= step;
-		}
-		y[j + step] = key_y;
-		x[j + step] = key_x;
-	}
-	return 1;
+double avgsalary(double salary[18][12], int month) {
+    double sum = 0.0;
+    for (int i = 0; i < 18; i++) {
+        sum += salary[i][month];
+    }
+    double avg = sum / 18.0;
+    return avg;
 }
