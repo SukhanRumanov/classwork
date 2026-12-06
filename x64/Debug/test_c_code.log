@@ -1,2 +1,4 @@
 ﻿  main.c
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(71,15): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(80,15): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe
