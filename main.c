@@ -3,16 +3,34 @@
 #include <stdio.h>
 #include <locale.h>
 #include <stdlib.h>
+#include <math.h>
+#include <time.h>
 
-#define MAX_N 100
+struct point {
+    double x;
+    double y;
+    char name;
+};
 
+typedef struct {
+    int day;
+    int month;
+    int year;
+} Date;
 
-int seedOnce();
-int rand10(int mmax);
-double rand_double(double dmin, double dmax);
-int* rand10_arr(int n, int mmax);
-double* rand_double_arr(int n, double dm);
-double* sort_by_int_part(double* begin, double* end);
+typedef struct {
+	char brand[50];
+	char maker[50];
+    float capacity;
+    int year;
+	Date date;
+}Truck;
+
+#define Count 2
+typedef struct point Point;
+void put_point(Point z);
+float dist(Point z, Point w);
+Point midpoint(Point z, Point w);
 
 
 int main() {
@@ -20,142 +38,114 @@ int main() {
 
 
     puts("задание 1");
-    int m = 1 + rand() % 10;
+	Point a = (Point){ .x = 3.0, .y = 4.0, .name = 'A' };
+	Point b = (Point){ .x = 5.0, .y = 6.0, .name = 'B' };
+	put_point(a);
+	put_point(b);
 
-    int k;
-	printf("Угадайте число от 1 до 10: ");
-    if (scanf("%d", &k) != 1) {
-        puts("Ошибка ввода");
-        return 1;
-	}
-    if (k == m) {
-        puts("Вы угадали");
+	float distance = dist(a, b);
+	printf("Расстояние между точками %c и %c: %.2f\n", a.name, b.name, distance);
+
+	Point m = midpoint(a, b);
+    put_point(m);
+
+	int quarter_a = quarter(a);
+    if (quarter_a != 0) {
+        printf("Точка %c находится в %d четверти\n", a.name, quarter_a);
     } else {
-        puts("Вы не угадали");
+        printf("Точка %c находится на оси координат\n", a.name);
 	}
 
-    puts("задание 1.4: Камень(0) Ножницы(1) Бумага(2)");
-	const char* names[3] = { "Камень", "Ножницы", "Бумага" };
+	puts("задание 2");
 
-    int again = 1;
-    while (again) {
-        int user_choice;
-        if (scanf("%d", &user_choice) != 1 || user_choice < 0 || user_choice > 2) {
-            puts("Ошибка ввода");
-            return 1;
+    const char * moths[12] = {
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+	};
+    struct tm* mytime;
+    time_t t;
+    t = time(NULL);
+    mytime = localtime(&t);
+    char buf[64];   
+    sprintf(buf, "%d %s", mytime->tm_mday, moths[mytime->tm_mon]);
+    printf("Сегодня: %s\n", buf);
+
+
+	puts("задание 3");
+    Truck trucks[Count];
+    for (int i = 0; i < Count; i++) {
+        printf("Введите данные для грузовика %d:\n", i + 1);
+        printf("Марка: ");
+        scanf("%s", trucks[i].brand);
+        printf("Производитель: ");
+        scanf("%s", trucks[i].maker);
+        printf("Грузоподъемность (тонн): ");
+        scanf("%f", &trucks[i].capacity);
+        printf("Год выпуска: ");
+        scanf("%d", &trucks[i].year);
+        printf("Дата регистрации: ");
+        scanf("%d %d %d", &trucks[i].date.day, &trucks[i].date.month, &trucks[i].date.year);
+	}
+
+    time_t now = time(NULL);
+    struct tm* cur = localtime(&now);
+
+    for (int i = 0; i < Count; i++) {
+        if (trucks[i].capacity <= 3.0) continue;
+
+        struct tm reg = { 0 };
+        reg.tm_mday = trucks[i].date.day;
+        reg.tm_mon = trucks[i].date.month - 1;
+        reg.tm_year = trucks[i].date.year - 1900;
+        reg.tm_isdst = -1;
+        time_t reg_time = mktime(&reg);
+
+        struct tm year_ago = *cur;
+        year_ago.tm_year -= 1;
+        year_ago.tm_isdst = -1;
+        time_t year_ago_time = mktime(&year_ago);
+
+        if (reg_time < year_ago_time) {
+            printf("\nГрузовик %d:\n", i + 1);
+            printf("Марка: %s\n", trucks[i].brand);
+            printf("Производитель: %s\n", trucks[i].maker);
+            printf("Грузоподъемность: %.2f тонн\n", trucks[i].capacity);
+            printf("Год выпуска: %d\n", trucks[i].year);
+            printf("Дата регистрации: %02d.%02d.%04d\n",
+                trucks[i].date.day, trucks[i].date.month, trucks[i].date.year);
         }
-        int computer_choice = rand() % 3;
-        printf("Вы выбрали: %s\n", names[user_choice]);
-        printf("Компьютер выбрал: %s\n", names[computer_choice]);
-        if (user_choice == computer_choice) {
-            puts("Ничья!");
-        } else if ((user_choice == 0 && computer_choice == 1) ||
-                   (user_choice == 1 && computer_choice == 2) ||
-                   (user_choice == 2 && computer_choice == 0)) {
-            puts("Вы выиграли!");
-        } else {
-            puts("Компьютер выиграл!");
-        }
-        puts("Хотите сыграть еще раз? (1 - да, 0 - нет)");
-        if (scanf("%d", &again) != 1 || (again != 0 && again != 1)) {
-            puts("Ошибка ввода");
-            return 1;
-		}
     }
-
-    puts("Задание 2");
-
-    int nmax;
-	printf("Введите максимальное число nmax: ");
-    if (scanf("%d", &nmax) != 1 || nmax <= 0) {
-        puts("Ошибка ввода");
-        return 1;
-    }
-    printf("Введите минимальное и максимальное число в диапазоне:");
-	double dmin, dmax;
-    if (scanf("%lf %lf", &dmin, &dmax) != 2 || dmin >= dmax) {
-        puts("Ошибка ввода");
-        return 1;
-	}
-    
-    printf("Введите число для диапазона:");
-    double dm;
-    if (scanf("%lf", &dm) != 1 || dm <= 0) {
-        puts("Ошибка ввода");
-        return 1;
-	}
-
-	printf("Случайное целое число от 1 до %d: %d\n", nmax, rand10(nmax));
-	printf("Случайное вещественное число от %.2f до %.2f: %.2f\n", dmin, dmax, rand_double(dmin, dmax));
-    
-    int n;
-    printf("Введите количество элементов массивов (n): ");
-    if (scanf("%d", &n) != 1 || n <= 0) {
-        puts("Ошибка ввода");
-        return 1;
-    }
-
-    printf("rand10_arr(%d, %d)\n", n, nmax);
-    int* ai = rand10_arr(n, nmax);
-    for (int i = 0; i < n; i++) printf("%d ", ai[i]);
-    printf("\n");
-
-    printf("rand_double_arr(%d, %.2f)\n", n, dm);
-    double* ad = rand_double_arr(n, dm);
-    for (int i = 0; i < n; i++) printf("%.3f ", ad[i]);
-    printf("\n");
-
-	puts("Задание 3: сортировка по целой части");
-	sort_by_int_part(ad, ad + n);
-	for (int i = 0; i < n; i++) printf("%.3f ", ad[i]);
 
     return 0;
 }
 
+void put_point(Point z) {
 
-int seedOnce() {
-    static int seeded = 0;         
-    if (!seeded) {
-        srand((unsigned int)time(NULL));
-        seeded = 1;
+    printf("point %c (%.1f, %.1f)\n", z.name, z.x, z.y);
+}
+
+float dist(Point z, Point w){
+    return sqrt(pow(z.x - w.x, 2) + pow(z.y - w.y, 2));
+}
+
+Point midpoint(Point z, Point w) {
+    Point mid;
+    mid.x = (z.x + w.x) / 2;
+    mid.y = (z.y + w.y) / 2;
+    mid.name = 'M'; 
+    return mid;
+}
+
+int quarter(Point z) {
+    if (z.x > 0 && z.y > 0) {
+        return 1;
+    } else if (z.x < 0 && z.y > 0) {
+        return 2;
+    } else if (z.x < 0 && z.y < 0) {
+        return 3;
+    } else if (z.x > 0 && z.y < 0) {
+        return 4;
+    } else {
+		return 0; 
     }
-    return seeded;
-}
-
-int rand10(int mmax) {
-	seedOnce();
-	return 1 + rand() % mmax;
-}
-
-double rand_double(double dmin, double dmax) {
-    seedOnce();
-    return dmin + (double)rand() / ((double)RAND_MAX / (dmax - dmin));
-}
-
-int* rand10_arr(int n, int mmax) {
-    static int buf[MAX_N];
-    if (n > MAX_N) n = MAX_N;
-    for (int i = 0; i < n; i++)
-        buf[i] = rand10(mmax);
-    return buf;
-}
-
-double* rand_double_arr(int n, double dm) {
-    static double buf[MAX_N];
-    if (n > MAX_N) n = MAX_N;
-    for (int i = 0; i < n; i++)
-        buf[i] = rand_double(-dm, dm);
-    return buf;
-}
-
-double* sort_by_int_part(double* begin, double* end) {
-    for (double* i = begin; i < end - 1; i++) {
-        for (double* j = i + 1; j < end; j++) {
-            if ((int)(*i) < (int)(*j)) {
-                double temp = *i;
-                *i = *j;
-                *j = temp;
-            }
-        }
-	}
 }
