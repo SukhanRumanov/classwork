@@ -5,26 +5,24 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define PARAM_B 1.0       // параметр b в Y(x)
-#define MAX_POINTS 60     // максимум столбцов графика (умещается в консоль 80 символов)
+#define PARAM_B 1.0
+#define MAX_POINTS 60
 #define GRAPH_HEIGHT 20
-#define MAX_G 1000        // максимум точек сетки (размер массивов)
-#define EPS 1e-9          // допуск при сравнении границ и подсчёте узлов сетки
+#define MAX_G 1000
+#define EPS 1e-9
 
-// Функции Y и V: 1 и *res = значение, если x входит в ОДЗ; 0, если не входит
 int Y(double x, double* res);
 int V(double x, double* res);
 int skip_point(double x, double x1, double x2, int type);
 int validate_range(double x1, double x2, double step);
-int build_points(int (*f)(double, double*), double x1, double x2, double step, int type,
-	int keep_undef, double* x_arr, double* y_arr, int* def_arr, int* count);
+int build_points(int (*f)(double, double*), double x1, double x2, double step, int type, int keep_undef, double* x_arr, double* y_arr, int* def_arr, int* count);
 int insertion_sort_pairs(double* x, double* y, int n, int start, int step);
 
 int main() {
 	setlocale(LC_ALL, "Russian");
-	srand((unsigned int)time(NULL)); // иначе rand() повторяется от запуска к запуску
+	srand((unsigned int)time(NULL));
 
-	int (*f)(double, double*) = Y;  // выбранная функция
+	int (*f)(double, double*) = Y;
 	const char* range_err[] = {
 		"",
 		"Ошибка: шаг должен быть положительным.",
@@ -90,7 +88,7 @@ int main() {
 						puts("Ошибка ввода");
 						while (getchar() != '\n');
 					}
-					type = 1; // для графика всегда отрезок [x1, x2]
+					type = 1;
 					if (submenu == 2) {
 						puts("Выберите тип интервала:");
 						puts("1 - отрезок [x1, x2]");
@@ -122,7 +120,6 @@ int main() {
 						if (defined == 0) puts("Функция не определена ни в одной точке интервала.");
 					}
 					else {
-						// столбцы графика равномерно распределяются по всей сетке
 						int cols = (count < MAX_POINTS) ? count : MAX_POINTS;
 						int col_idx[MAX_POINTS];
 						double ymin = 0, ymax = 0, dy;
@@ -141,12 +138,11 @@ int main() {
 							puts("Функция не определена ни в одной точке интервала.");
 						}
 						else {
-							if (ymax - ymin < 0.000001) ymax = ymin + 1; // вырожденный диапазон, dy = 0
+							if (ymax - ymin < 0.000001) ymax = ymin + 1;
 							dy = (ymax - ymin) / (GRAPH_HEIGHT - 1);
 							for (i = 0; i < GRAPH_HEIGHT; i++) {
 								printf("%9.3lf |", ymax - i * dy);
 								for (j = 0; j < cols; j++) {
-									// +0.5 — округление к ближайшей строке
 									putchar((def_arr[col_idx[j]] &&
 										(int)((ymax - y_arr[col_idx[j]]) / dy + 0.5) == i) ? '*' : ' ');
 								}
@@ -235,7 +231,6 @@ int main() {
 						while (getchar() != '\n');
 					}
 					for (i = 0; i < N; i++) {
-						// (rand()+1)/(RAND_MAX+2) — строго (0,1), без деления на 0 и без «прилипания» к краям
 						x = ((rand() + 1.0) / ((double)RAND_MAX + 2.0)) * (xmax - xmin) + xmin;
 						if (f(x, &y)) printf("F%d(%lf) = %lf\n", num, x, y);
 						else printf("F%d(%lf) не определена (не входит в ОДЗ).\n", num, x);
@@ -275,8 +270,8 @@ int main() {
 					printf("\nИсходный массив значений F%d(x):\n", num);
 					for (i = 0; i < count; i++) printf("%2d: x = %8.4lf, y = %10.6lf\n", i, x_arr[i], y_arr[i]);
 
-					insertion_sort_pairs(x_arr, y_arr, count, 0, 2); // чётные позиции
-					insertion_sort_pairs(x_arr, y_arr, count, 1, 2); // нечётные позиции
+					insertion_sort_pairs(x_arr, y_arr, count, 0, 2);
+					insertion_sort_pairs(x_arr, y_arr, count, 1, 2);
 
 					printf("\nОтсортированный массив (по возрастанию Y):\n");
 					for (i = 0; i < count; i++) printf("%2d: x = %8.4lf, y = %10.6lf\n", i, x_arr[i], y_arr[i]);
@@ -296,18 +291,11 @@ int main() {
 	return 0;
 }
 
-// Y(x) = atan(b*x) / (1 + sin^2(x)); знаменатель >= 1, ОДЗ — вся ось
 int Y(double x, double* res) {
 	*res = atan(PARAM_B * x) / (1 + pow(sin(x), 2));
 	return 1;
 }
 
-/*
- * V(x):
- *   0 < x <= 5 : sin(x^3) - sqrt(ln|sin x|); ОДЗ: ln|sin x| >= 0, т.е. |sin x| = 1
- *   5 < x < 10 : 0.75 * e^x
- *   иначе      : 3*sin^3(x) + cos(x)
- */
 int V(double x, double* res) {
 	if (x > 0 && x <= 5) {
 		double s = fabs(sin(x));
@@ -323,14 +311,12 @@ int V(double x, double* res) {
 	return 1;
 }
 
-// 1 — точку нужно пропустить из-за типа интервала (1 [], 2 (), 3 [), 4 (])
 int skip_point(double x, double x1, double x2, int type) {
 	int is_left = fabs(x - x1) < EPS;
 	int is_right = fabs(x - x2) < EPS;
 	return (type == 2 && (is_left || is_right)) || (type == 3 && is_right) || (type == 4 && is_left);
 }
 
-// 0 — параметры верны; 1 — шаг <= 0; 2 — x1 > x2; 3 — точек больше MAX_G
 int validate_range(double x1, double x2, double step) {
 	if (!(step > 0)) return 1;
 	if (!(x1 <= x2)) return 2;
@@ -338,11 +324,6 @@ int validate_range(double x1, double x2, double step) {
 	return 0;
 }
 
-/*
- * Общая сетка точек для таблицы, графика и сортировки.
- * keep_undef = 1 — точки вне ОДЗ тоже попадают в массивы (def_arr[i] = 0), 0 — они отбрасываются.
- * В *count — число записанных точек. Возвращает число точек, где функция определена.
- */
 int build_points(int (*f)(double, double*), double x1, double x2, double step, int type,
 	int keep_undef, double* x_arr, double* y_arr, int* def_arr, int* count) {
 	int n = (int)floor((x2 - x1) / step + EPS);
@@ -363,8 +344,6 @@ int build_points(int (*f)(double, double*), double x1, double x2, double step, i
 	return defined;
 }
 
-// Сортировка вставками по y внутри подпоследовательности с шагом step (start = 0 или 1).
-// x переносится вместе с y, чтобы пара (x, y) не рассогласовалась.
 int insertion_sort_pairs(double* x, double* y, int n, int start, int step) {
 	for (int i = start + step; i < n; i += step) {
 		double key_y = y[i];
