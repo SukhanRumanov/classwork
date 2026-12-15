@@ -1,4 +1,2 @@
 ﻿  main.c
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(132,30): warning C4244: =: преобразование "__int64" в "long", возможна потеря данных
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(135,25): warning C4244: =: преобразование "__int64" в "long", возможна потеря данных
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe
