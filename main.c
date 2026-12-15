@@ -1,151 +1,165 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
-
 #include <stdio.h>
 #include <locale.h>
-#include <stdlib.h>
-#include <math.h>
-#include <time.h>
+#include <string.h>
 
-#define Count 2
+double div(double x);
+void bracket_first_last(const char* inname, const char* outname);
 
-
-typedef struct {
-    int day;
-    int month;
-    int year;
-} Date;
-
-typedef struct {
-    char brand[50];
-    char maker[50];
-    float capacity;
-    int year;
-    Date date;
-}Truck;
-
-double f(double x);
-int write_in_file(char* filename, Truck tructs[], int size);
-
-int main() {
+int main(void) {
     setlocale(LC_ALL, "Russian");
 
-
     puts("задание 1");
-	char fname[20] = "number.txt";
-    FILE* out;
-    if ((out = fopen(fname, "wt")) == NULL) {
-        puts("Ошибка открытия файла");
-        return 1;
-	}
-    fprintf(out, "%d", 7);
-	fclose(out);
-
-    puts("Б");
-    if ((out = fopen(fname, "a")) == NULL) {
-        puts("Ошибка открытия файла");
-        return 1;
-    }
-    fprintf(out, "%d", 83);
-    fclose(out);
-
-	puts("В");
-    if ((out = fopen(fname, "a")) == NULL) {
-        puts("Ошибка открытия файла");
-        return 1;
-    }
-    fprintf(out, "\n%d", 55);
-    fclose(out);
-
-    puts("Задание 2");
-    double step;
-    printf("Введите шаг табуляции: ");
-    scanf("%lf", &step);
-
-	int choice;
-    printf("Выберите: 1) запись в новый файл 2) дозапись в существующий :");
-
-    if (scanf("%d", &choice) != 1 || (choice != 1 && choice != 2)) {
-        printf("Ошибка\n");
-        return 1;
-	}
-    
-    char fname2[20] = "temp.txt";
-    if (choice == 1) {
-        if((out = fopen(fname2, "wt")) == NULL) {
-            puts("Ошибка");
-            return 1;
-        }
-    }
-    else {
-        if ((out = fopen(fname2, "a")) == NULL) {
-            puts("Ошибка");
-            return 1;
-        }
-    }
-
-
-    if (step <= 0.0) {
-        printf("Ошибка: шаг табуляции должен быть больше 0\n");
-    }
-    else {
-        fprintf(out, "|--------------------------|\n");
-        fprintf(out, "|      x           F(x)    |\n");
-        fprintf(out, "|--------------------------|\n");
-        for (double x = 0.2; x <= 2.2 + 0.0001; x += step) {
-            fprintf(out, "|%10.4lf | %12.6lf |\n", x, f(x));
-        }
-        fprintf(out, "|--------------------------|\n");
-    }
-
-    puts("задание 3");
-    puts("задание 3");
-    Truck trucks[Count];
-    for (int i = 0; i < Count; i++) {
-        printf("Введите данные для грузовика %d:\n", i + 1);
-        printf("Марка: ");
-        scanf("%s", trucks[i].brand);
-        printf("Производитель: ");
-        scanf("%s", trucks[i].maker);
-        printf("Грузоподъемность (тонн): ");
-        scanf("%f", &trucks[i].capacity);
-        printf("Год выпуска: ");
-        scanf("%d", &trucks[i].year);
-        printf("Дата регистрации: ");
-        scanf("%d %d %d", &trucks[i].date.day, &trucks[i].date.month, &trucks[i].date.year);
-    }
-
-    char fname3[20] = "Tructs.txt";
-    write_in_file(&fname3, trucks, Count);
-    
-
-
-    return 0;
-}
-    
-
-double f(double x) {
-    return 1.8 * pow(x, 2) - sin(10 * x);
-}
-
-int write_in_file(char* filename, Truck tructs[], int size) {
-    FILE* out;
-
-    if ((out = fopen(filename, "a")) == NULL) {
+    FILE* in;
+    char name[100];
+    printf("Введите название файла: ");
+    if (scanf("%99s", name) != 1) {
         puts("Ошибка");
         return 1;
     }
 
-    for (int i = 0; i < size; i++) {
-        fprintf(out,
-            "Бренд: %20s , Изготовитель: %20s, Грузоподьемность: %lf, Год выпуска: %d, Дата регистрации: %2d.%2d.%4d\n",
-            tructs[i].brand,
-            tructs[i].maker,
-            tructs[i].capacity,
-            tructs[i].year,
-            tructs[i].date.day,
-            tructs[i].date.month,
-            tructs[i].date.year);
+    if ((in = fopen(name, "r")) == NULL) {
+        puts("ошибка в названии файла");
+        return 1;
     }
+
+    double sum = 0.0, a;
+    int n = 0;
+
+    while (fscanf(in, "%lf", &a) == 1) {
+        sum += a;
+        n++;
+    }
+    fclose(in);
+
+    if (n == 0) {
+        puts("Файл пустой");
+        return 1;
+    }
+    printf("Среднее число: %.6f\n", sum / n);
+
+    puts("Задание 2");
+    char name1[100];
+    printf("Введите название файла: ");
+    if (scanf("%99s", name1) != 1) {
+        puts("Ошибка");
+        return 1;
+    }
+    if ((in = fopen(name1, "r")) == NULL) {
+        puts("ошибка в названии файла");
+        return 1;
+    }
+
+    const char* suffix = "div4";
+    char outname[120];
+    char* dot = strrchr(name1, '.');
+    if (dot != NULL) {
+        *dot = '\0';
+        snprintf(outname, sizeof(outname), "%s%s.%s", name1, suffix, dot + 1);
+        *dot = '.';
+    }
+    else {
+        snprintf(outname, sizeof(outname), "%s%s", name1, suffix);
+    }
+    printf("Результат будет записан в: %s\n", outname);
+
+    FILE* out;
+    if ((out = fopen(outname, "wt")) == NULL) {
+        puts("Не удалось создать выходной файл");
+        fclose(in);
+        return 1;
+    }
+
+    double x;
+    while (fscanf(in, "%lf", &x) == 1) {
+        fprintf(out, "%g\n", div(x));
+    }
+    fclose(in);
     fclose(out);
-    return 1;
+
+    puts("Задание 3");
+    char name3[100];
+    printf("Введите название файла: ");
+    if (scanf("%99s", name3) != 1) {
+        puts("Ошибка");
+        return 1;
+    }
+
+    char outname3[120];
+    char* dot3 = strrchr(name3, '.');
+    if (dot3 != NULL) {
+        *dot3 = '\0';
+        snprintf(outname3, sizeof(outname3), "%s_br.%s", name3, dot3 + 1);
+        *dot3 = '.';
+    }
+    else {
+        snprintf(outname3, sizeof(outname3), "%s_br", name3);
+    }
+
+    bracket_first_last(name3, outname3);
+    printf("Результат записан в: %s\n", outname3);
+
+    return 0;
+}
+
+double div(double x) {
+    if (x > 0) {
+        return x / 4;
+    }
+    else {
+        return x;
+    }
+}
+
+void bracket_first_last(const char* inname, const char* outname) {
+    const char* w1 = "Winter1";   
+    const char* w2 = "Winter";   
+    long l1 = (long)strlen(w1), l2 = (long)strlen(w2);
+
+    FILE* f = fopen(inname, "rb");
+    if (f == NULL) {
+        puts("ошибка в названии файла");
+        return;
+    }
+
+    long first = -1, last = -1;
+    char line[1024];
+    long base = ftell(f);
+    while (fgets(line, sizeof(line), f) != NULL) {
+        if (first == -1) {
+            char* p = strstr(line, w1);
+            if (p != NULL)
+                first = base + (p - line);
+        }
+        for (char* p = strstr(line, w2); p != NULL; p = strstr(p + 1, w2))
+            last = base + (p - line);
+        base = ftell(f);
+    }
+
+    FILE* out = fopen(outname, "wb");
+    if (out == NULL) {
+        puts("Не удалось создать выходной файл");
+        fclose(f);
+        return;
+    }
+
+    if (last == first)
+        last = -1;
+
+    rewind(f);
+    long pos = 0;
+    int c;
+    while ((c = fgetc(f)) != EOF) {
+        if (pos == first || pos == last)
+            fputc('(', out);
+        fputc(c, out);
+        if (first != -1 && pos == first + l1 - 1)
+            fputc(')', out);
+        if (last != -1 && pos == last + l2 - 1)
+            fputc(')', out);
+        pos++;
+    }
+
+    fclose(f);
+    fclose(out);
 }

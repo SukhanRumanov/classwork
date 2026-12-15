@@ -1,4 +1,4 @@
 ﻿  main.c
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(118,19): warning C4047: функция: "char *" отличается по уровням косвенного обращения от "char (*)[20]"
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(118,19): warning C4024: write_in_file: различные типы для формального и фактического параметров 1
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(132,30): warning C4244: =: преобразование "__int64" в "long", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(135,25): warning C4244: =: преобразование "__int64" в "long", возможна потеря данных
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe

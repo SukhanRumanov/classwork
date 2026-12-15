@@ -127,7 +127,8 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="number.txt" />
-    <Text Include="temp.txt" />
+    <Text Include="numberdiv4.txt" />
+    <Text Include="winter.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

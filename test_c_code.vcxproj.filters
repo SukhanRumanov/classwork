@@ -23,7 +23,10 @@
     <Text Include="number.txt">
       <Filter>Файлы ресурсов</Filter>
     </Text>
-    <Text Include="temp.txt">
+    <Text Include="numberdiv4.txt">
+      <Filter>Файлы ресурсов</Filter>
+    </Text>
+    <Text Include="winter.txt">
       <Filter>Файлы ресурсов</Filter>
     </Text>
   </ItemGroup>
