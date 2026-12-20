@@ -1,4 +1,4 @@
 ﻿  main.c
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(52,18): warning C4013: quarter: нет определения; предполагается "extern" с возвратом типа "int"
-C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(128,12): warning C4244: return: преобразование "double" в "float", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(212,11): warning C4244: функция: преобразование "time_t" в "unsigned int", возможна потеря данных
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(216,30): warning C4244: =: преобразование "int" в "float", возможна потеря данных
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe

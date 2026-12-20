@@ -5,12 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
-
-struct point {
-    double x;
-    double y;
-    char name;
-};
+#include <string.h>
 
 typedef struct {
     int day;
@@ -19,133 +14,316 @@ typedef struct {
 } Date;
 
 typedef struct {
-	char brand[50];
-	char maker[50];
+    char brand[50];
+    char maker[50];
     float capacity;
     int year;
-	Date date;
-}Truck;
+    Date date;
+} Truck;
 
-#define Count 2
-typedef struct point Point;
-void put_point(Point z);
-float dist(Point z, Point w);
-Point midpoint(Point z, Point w);
+#define Count 5
 
+void fillTrucksArray(Truck* trucks, int size);
+void print_array(Truck* trucks, int size);
+void print_truck(Truck truck);
+Truck* search_brand(Truck* trucks, int size, char* brand);
+int compare_truck(const void* a, const void* b);
+int input_file(const char* filename, Truck* arr, int max_size);
+int output_file(const char* filename, Truck* arr, int n);
+int compare_by_brand(const void* a, const void* b);
+int compare_by_maker(const void* a, const void* b);
+int compare_by_capacity(const void* a, const void* b);
+int compare_by_year(const void* a, const void* b);
+int compare_by_date(const void* a, const void* b);
 
 int main() {
     setlocale(LC_ALL, "Russian");
 
+    Truck* trucks = (Truck*)malloc(Count * sizeof(Truck));
+    int n = 0;
+    int loaded = 0;
+    int choice;
 
-    puts("задание 1");
-	Point a = (Point){ .x = 3.0, .y = 4.0, .name = 'A' };
-	Point b = (Point){ .x = 5.0, .y = 6.0, .name = 'B' };
-	put_point(a);
-	put_point(b);
+    while (1) {
+        printf("\n========== МЕНЮ ==========\n");
+        printf("1. Загрузить данные из файла\n");
+        printf("2. Сгенерировать случайные данные\n");
+        printf("3. Показать все записи\n");
+        printf("4. Изменить запись\n");
+        printf("5. Поиск по марке\n");
+        printf("6. Сортировка\n");
+        printf("7. Сохранить в файл\n");
+        printf("0. Выход\n");
+        printf("Выберите пункт: ");
 
-	float distance = dist(a, b);
-	printf("Расстояние между точками %c и %c: %.2f\n", a.name, b.name, distance);
+        if (scanf("%d", &choice) != 1) {
+            while (getchar() != '\n');
+            printf("Ошибка ввода.\n");
+            continue;
+        }
 
-	Point m = midpoint(a, b);
-    put_point(m);
+        switch (choice) {
+        case 1: {
+            char filename[100];
+            printf("Введите имя файла для чтения: ");
+            scanf("%99s", filename);
+            int res = input_file(filename, trucks, Count);
+            if (res >= 0) {
+                n = res;
+                loaded = 1;
+                printf("Загружено записей: %d\n", n);
+                print_array(trucks, n);
+            }
+            break;
+        }
+        case 2: {
+            fillTrucksArray(trucks, Count);
+            n = Count;
+            loaded = 1;
+            printf("Сгенерировано %d записей.\n", n);
+            print_array(trucks, n);
+            break;
+        }
+        case 3: {
+            if (!loaded || n == 0) {
+                printf("Данные не загружены.\n");
+                break;
+            }
+            print_array(trucks, n);
+            break;
+        }
+        case 4: {
+            if (!loaded || n == 0) {
+                printf("Данные не загружены.\n");
+                break;
+            }
+            int num;
+            printf("Введите номер записи для изменения (1-%d): ", n);
+            if (scanf("%d", &num) != 1 || num < 1 || num > n) {
+                printf("Некорректный номер.\n");
+                break;
+            }
+            int idx = num - 1;
+            printf("Текущая запись:\n");
+            print_truck(trucks[idx]);
+            printf("\n");
 
-	int quarter_a = quarter(a);
-    if (quarter_a != 0) {
-        printf("Точка %c находится в %d четверти\n", a.name, quarter_a);
-    } else {
-        printf("Точка %c находится на оси координат\n", a.name);
-	}
+            printf("Введите марку: ");
+            scanf("%49s", trucks[idx].brand);
+            printf("Введите производителя: ");
+            scanf("%49s", trucks[idx].maker);
+            printf("Введите грузоподъемность: ");
+            scanf("%f", &trucks[idx].capacity);
+            printf("Введите год выпуска: ");
+            scanf("%d", &trucks[idx].year);
+            printf("Введите дату регистрации (день месяц год): ");
+            scanf("%d %d %d", &trucks[idx].date.day, &trucks[idx].date.month, &trucks[idx].date.year);
 
-	puts("задание 2");
-
-    const char * moths[12] = {
-        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-	};
-    struct tm* mytime;
-    time_t t;
-    t = time(NULL);
-    mytime = localtime(&t);
-    char buf[64];   
-    sprintf(buf, "%d %s", mytime->tm_mday, moths[mytime->tm_mon]);
-    printf("Сегодня: %s\n", buf);
-
-
-	puts("задание 3");
-    Truck trucks[Count];
-    for (int i = 0; i < Count; i++) {
-        printf("Введите данные для грузовика %d:\n", i + 1);
-        printf("Марка: ");
-        scanf("%s", trucks[i].brand);
-        printf("Производитель: ");
-        scanf("%s", trucks[i].maker);
-        printf("Грузоподъемность (тонн): ");
-        scanf("%f", &trucks[i].capacity);
-        printf("Год выпуска: ");
-        scanf("%d", &trucks[i].year);
-        printf("Дата регистрации: ");
-        scanf("%d %d %d", &trucks[i].date.day, &trucks[i].date.month, &trucks[i].date.year);
-	}
-
-    time_t now = time(NULL);
-    struct tm* cur = localtime(&now);
-
-    for (int i = 0; i < Count; i++) {
-        if (trucks[i].capacity <= 3.0) continue;
-
-        struct tm reg = { 0 };
-        reg.tm_mday = trucks[i].date.day;
-        reg.tm_mon = trucks[i].date.month - 1;
-        reg.tm_year = trucks[i].date.year - 1900;
-        reg.tm_isdst = -1;
-        time_t reg_time = mktime(&reg);
-
-        struct tm year_ago = *cur;
-        year_ago.tm_year -= 1;
-        year_ago.tm_isdst = -1;
-        time_t year_ago_time = mktime(&year_ago);
-
-        if (reg_time < year_ago_time) {
-            printf("\nГрузовик %d:\n", i + 1);
-            printf("Марка: %s\n", trucks[i].brand);
-            printf("Производитель: %s\n", trucks[i].maker);
-            printf("Грузоподъемность: %.2f тонн\n", trucks[i].capacity);
-            printf("Год выпуска: %d\n", trucks[i].year);
-            printf("Дата регистрации: %02d.%02d.%04d\n",
-                trucks[i].date.day, trucks[i].date.month, trucks[i].date.year);
+            printf("Запись изменена.\n");
+            break;
+        }
+        case 5: {
+            if (!loaded || n == 0) {
+                printf("Данные не загружены.\n");
+                break;
+            }
+            char brand[50];
+            printf("Введите марку для поиска: ");
+            scanf("%49s", brand);
+            Truck* found = search_brand(trucks, n, brand);
+            if (found) {
+                printf("Найдено:\n");
+                print_truck(*found);
+                printf("\n");
+            }
+            else {
+                printf("Запись не найдена.\n");
+            }
+            break;
+        }
+        case 6: {
+            if (!loaded || n == 0) {
+                printf("Данные не загружены.\n");
+                break;
+            }
+            int field;
+            printf("Выберите поле для сортировки:\n");
+            printf("1. Марка\n");
+            printf("2. Производитель\n");
+            printf("3. Грузоподъемность\n");
+            printf("4. Год выпуска\n");
+            printf("5. Дата регистрации\n");
+            printf("Ваш выбор: ");
+            if (scanf("%d", &field) != 1 || field < 1 || field > 5) {
+                printf("Некорректный выбор.\n");
+                break;
+            }
+            switch (field) {
+            case 1: qsort(trucks, n, sizeof(Truck), compare_by_brand); break;
+            case 2: qsort(trucks, n, sizeof(Truck), compare_by_maker); break;
+            case 3: qsort(trucks, n, sizeof(Truck), compare_by_capacity); break;
+            case 4: qsort(trucks, n, sizeof(Truck), compare_by_year); break;
+            case 5: qsort(trucks, n, sizeof(Truck), compare_by_date); break;
+            }
+            printf("Отсортировано.\n");
+            print_array(trucks, n);
+            break;
+        }
+        case 7: {
+            if (!loaded || n == 0) {
+                printf("Данные не загружены.\n");
+                break;
+            }
+            char filename[100];
+            printf("Введите имя файла для записи: ");
+            scanf("%99s", filename);
+            if (output_file(filename, trucks, n) == 0) {
+                printf("Сохранено в файл %s\n", filename);
+            }
+            break;
+        }
+        case 0: {
+            free(trucks);
+            printf("Выход.\n");
+            return 0;
+        }
+        default:
+            printf("Неверный пункт меню.\n");
         }
     }
+}
 
+int getRandomNumber(int min, int max) {
+    return min + rand() % (max - min + 1);
+}
+
+char* getRandomString(int len) {
+    static const char charset[] = "abcdefghijklmnopqrstuvwxyz";
+    static char buf[64];
+    if (len > 63) len = 63;
+    for (int i = 0; i < len; i++) {
+        buf[i] = charset[rand() % (sizeof(charset) - 1)];
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+void fillTrucksArray(Truck* trucks, int size) {
+    srand(time(NULL));
+    for (int i = 0; i < size; i++) {
+        strcpy(trucks[i].brand, getRandomString(10));
+        strcpy(trucks[i].maker, getRandomString(10));
+        trucks[i].capacity = getRandomNumber(1, 20);
+        trucks[i].year = getRandomNumber(1990, 2025);
+        trucks[i].date.day = getRandomNumber(1, 28);
+        trucks[i].date.month = getRandomNumber(1, 12);
+        trucks[i].date.year = getRandomNumber(1990, 2025);
+    }
+}
+
+void print_array(Truck* trucks, int size) {
+    for (int i = 0; i < size; i++) {
+        printf("\nГрузовик %d:\n", i + 1);
+        printf("Марка: %s\n", trucks[i].brand);
+        printf("Производитель: %s\n", trucks[i].maker);
+        printf("Грузоподъемность: %.2f тонн\n", trucks[i].capacity);
+        printf("Год выпуска: %d\n", trucks[i].year);
+        printf("Дата регистрации: %02d.%02d.%04d\n", trucks[i].date.day, trucks[i].date.month, trucks[i].date.year);
+    }
+}
+
+void print_truck(Truck truck) {
+    printf("| %s || %s || %.2f || %d || %02d.%02d.%d |",
+        truck.brand, truck.maker, truck.capacity,
+        truck.year, truck.date.day, truck.date.month, truck.date.year);
+}
+
+Truck* search_brand(Truck* trucks, int size, char* brand) {
+    for (int i = 0; i < size; i++) {
+        if (strcmp(trucks[i].brand, brand) == 0)
+            return (trucks + i);
+    }
+    return NULL;
+}
+
+int compare_truck(const void* a, const void* b) {
+    const Truck* truckA = (const Truck*)a;
+    const Truck* truckB = (const Truck*)b;
+    if (truckA->capacity < truckB->capacity) return -1;
+    else if (truckA->capacity > truckB->capacity) return 1;
     return 0;
 }
 
-void put_point(Point z) {
-
-    printf("point %c (%.1f, %.1f)\n", z.name, z.x, z.y);
+int compare_by_brand(const void* a, const void* b) {
+    return strcmp(((const Truck*)a)->brand, ((const Truck*)b)->brand);
 }
 
-float dist(Point z, Point w){
-    return sqrt(pow(z.x - w.x, 2) + pow(z.y - w.y, 2));
+int compare_by_maker(const void* a, const void* b) {
+    return strcmp(((const Truck*)a)->maker, ((const Truck*)b)->maker);
 }
 
-Point midpoint(Point z, Point w) {
-    Point mid;
-    mid.x = (z.x + w.x) / 2;
-    mid.y = (z.y + w.y) / 2;
-    mid.name = 'M'; 
-    return mid;
+int compare_by_capacity(const void* a, const void* b) {
+    float ca = ((const Truck*)a)->capacity;
+    float cb = ((const Truck*)b)->capacity;
+    if (ca < cb) return -1;
+    if (ca > cb) return 1;
+    return 0;
 }
 
-int quarter(Point z) {
-    if (z.x > 0 && z.y > 0) {
-        return 1;
-    } else if (z.x < 0 && z.y > 0) {
-        return 2;
-    } else if (z.x < 0 && z.y < 0) {
-        return 3;
-    } else if (z.x > 0 && z.y < 0) {
-        return 4;
-    } else {
-		return 0; 
+int compare_by_year(const void* a, const void* b) {
+    int ya = ((const Truck*)a)->year;
+    int yb = ((const Truck*)b)->year;
+    if (ya < yb) return -1;
+    if (ya > yb) return 1;
+    return 0;
+}
+
+int compare_by_date(const void* a, const void* b) {
+    const Date* da = &((const Truck*)a)->date;
+    const Date* db = &((const Truck*)b)->date;
+    if (da->year != db->year) return da->year - db->year;
+    if (da->month != db->month) return da->month - db->month;
+    return da->day - db->day;
+}
+
+int input_file(const char* filename, Truck* arr, int max_size) {
+    FILE* file = fopen(filename, "r");
+    if (!file) {
+        printf("Ошибка открытия файла для чтения: %s\n", filename);
+        return -1;
     }
+    int count = 0;
+    while (count < max_size &&
+        fscanf(file, "%49s %49s %f %d %d %d %d",
+            arr[count].brand,
+            arr[count].maker,
+            &arr[count].capacity,
+            &arr[count].year,
+            &arr[count].date.day,
+            &arr[count].date.month,
+            &arr[count].date.year) == 7) {
+        count++;
+    }
+    fclose(file);
+    return count;
+}
+
+int output_file(const char* filename, Truck* arr, int n) {
+    FILE* file = fopen(filename, "w");
+    if (!file) {
+        printf("Ошибка открытия файла для записи: %s\n", filename);
+        return -1;
+    }
+    for (int i = 0; i < n; i++) {
+        fprintf(file, "%s %s %.2f %d %d %d %d\n",
+            arr[i].brand,
+            arr[i].maker,
+            arr[i].capacity,
+            arr[i].year,
+            arr[i].date.day,
+            arr[i].date.month,
+            arr[i].date.year);
+    }
+    fclose(file);
+    return 0;
 }
