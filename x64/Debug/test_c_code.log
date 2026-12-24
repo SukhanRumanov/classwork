@@ -1,2 +1,7 @@
 ﻿  main.c
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\main.c(35,5): warning C4013: display: нет определения; предполагается "extern" с возвратом типа "int"
+  queue.c
+  stack.c
+C:\Users\Romochka\source\repos\test_c_code\test_c_code\stack.c(37,9): warning C4013: printf: нет определения; предполагается "extern" с возвратом типа "int"
+  Создание кода...
   test_c_code.vcxproj -> C:\Users\Romochka\source\repos\test_c_code\x64\Debug\test_c_code.exe
